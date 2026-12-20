@@ -1,0 +1,42 @@
+name: build
+
+# Rebuilds every C64 binary from source and fails if the result differs from the committed files in
+# application/: "the binaries are the source", checked on every push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 64tass and c1541 (VICE)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q 64tass vice
+
+      - name: exomizer 2.0.9 (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/exomizer
+          key: exomizer-2.0.9-${{ runner.os }}
+
+      - name: exomizer 2.0.9 (build if not cached)
+        run: tools/build-exomizer.sh ~/exomizer
+
+      - name: build
+        run: |
+          export PATH="$HOME/exomizer:$PATH"
+          # remove what we verify, so make rebuilds it (a fresh checkout gives every file the same time)
+          rm -f application/SID-Wizard-Vessel-1.8*.prg application/SID-Maker-*.prg \
+                application/SW-1.8-UserManual.prg application/*.d64
+          make -C sources
+
+      - name: binaries match the source
+        run: |
+          git status --short application/
+          git diff --exit-code --stat application/

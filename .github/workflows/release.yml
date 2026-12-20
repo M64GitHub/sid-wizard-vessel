@@ -1,35 +1,55 @@
-name: release 
+name: release
+
+# Push a tag like sw-live-1.1.0: builds from source, checks the result equals the committed binaries,
+# packs the zip and creates a DRAFT GitHub release with it. Check the draft and publish it by hand.
 
 on:
-  release:
-    types:
-      - published
+  push:
     tags:
-      - 'v*'
+      - 'sw-live-*'
+
+permissions:
+  contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-    - uses: actions/checkout@v2
-    - name: build 
-      run: |
-        ./build.sh
-    - name: upload PAL PRG
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ github.event.release.upload_url }}
-        asset_path: application/SID-Wizard-1.8.prg
-        asset_name: vessel-sid-wizard.prg
-        asset_content_type: application/octet-stream
-    - name: upload PAL D64 disk1
-      uses: actions/upload-release-asset@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        upload_url: ${{ github.event.release.upload_url }}
-        asset_path: application/SID-Wizard-1.8-disk1.d64
-        asset_name: vessel-sid-wizard-disk1.d64
-        asset_content_type: application/octet-stream
+      - uses: actions/checkout@v4
+
+      - name: 64tass and c1541 (VICE)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q 64tass vice zip
+
+      - name: exomizer 2.0.9 (cache)
+        uses: actions/cache@v4
+        with:
+          path: ~/exomizer
+          key: exomizer-2.0.9-${{ runner.os }}
+
+      - name: exomizer 2.0.9 (build if not cached)
+        run: tools/build-exomizer.sh ~/exomizer
+
+      - name: build and verify
+        run: |
+          export PATH="$HOME/exomizer:$PATH"
+          rm -f application/SID-Wizard-Vessel-1.8*.prg application/SID-Maker-*.prg \
+                application/SW-1.8-UserManual.prg application/*.d64
+          make -C sources
+          git diff --exit-code --stat application/
+
+      - name: package
+        run: tools/package.sh "${GITHUB_REF_NAME#sw-live-}"
+
+      - name: draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#sw-live-}"
+          gh release create "$GITHUB_REF_NAME" --draft \
+            --title "SID-Wizard-Vessel Live $VERSION" \
+            --notes "SID-Wizard-Vessel Live $VERSION: SID-Wizard 1.8.7 locked to external MIDI clock on a stock C64 with Vessel. See the README and docs/ for the walkthrough, limitations and how it works." \
+            "dist/sid-wizard-vessel-live-$VERSION.zip" \
+            application/SID-Wizard-Vessel-1.8.prg \
+            application/SID-Wizard-Vessel-1.8-disk1.d64
