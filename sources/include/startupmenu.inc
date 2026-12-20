@@ -640,7 +640,7 @@ norepeat  .byte 0 ;if value is 0, repeat is disabled
 
         .enc 'screen'
 .if (SID_AMOUNT==1)
-titletx .text"      SID-WIZARD ",SWversion,"  STARTUP-MENU      ","  "
+titletx .text"   SW VESSEL-LIVE  M64  STARTUP-MENU    ","  "
 .elsif (SID_AMOUNT==2)
 titletx .text"    SID-WIZARD ",SWversion," 2SID STARTUP-MENU    ","  "
 .elsif (SID_AMOUNT==3)
