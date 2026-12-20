@@ -98,9 +98,9 @@ SetTypeIcon ;embed the Light / Medium / Bare / Demo / Extra player-type texts in
         cpx #3*7
         bne -
         inc banksel
-; +       rts
+        rts             ;m64: the other player types keep Hermit's type icon
 
-; m64
+; m64: "V for Vessel" next to "1.8" for the normal player (the others show their type letter there)
 +       lda #$34
         sta banksel     ;switch off IO, reveal RAM under it
         ldx #0
