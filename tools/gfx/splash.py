@@ -7,16 +7,12 @@ colours (high nibble = colour of set pixels, low nibble = background), 1 byte ba
 
   splash.py build IN.png OUT.prg   PNG (C64 palette, max. 2 colours per 8x8 cell) -> hires .prg
   splash.py show IN.prg OUT.png    hires .prg -> PNG of the splash area (--full: the whole 320x200)
-  splash.py design OUT.png         generate the m64.io-style design (needs ImageMagick + the C64 TrueType font)
 
-build is pure Python (no imaging libraries), so the normal build needs nothing but python3. Colours are
+Pure Python (no imaging libraries), so the normal build needs nothing but python3. Colours are
 matched to the nearest C64 colour (Pepto palette); cells with more than 2 colours are reported and fail.
 """
 import argparse
-import os
-import random
 import struct
-import subprocess
 import sys
 import zlib
 
@@ -165,81 +161,6 @@ def cmd_show(args):
     print("%s -> %s" % (args.prg, args.png))
 
 
-# ------------------------------------------------------------------------------------------- design
-def glyphs(text, font):
-    """Render text with the C64 TrueType font at 8 px: one 8x8 glyph per character -> rows of 0/1."""
-    out = subprocess.run(["magick", "-background", "black", "-fill", "white", "+antialias", "-font", font,
-                          "-pointsize", "8", "label:" + text, "-depth", "8", "gray:-"],
-                         check=True, capture_output=True).stdout
-    w = len(out) // 9
-    return [[1 if out[y * w + x] > 127 else 0 for x in range(len(text) * 8)] for y in range(8)]
-
-
-def cmd_design(args):
-    W, H = SPLASH_W, SPLASH_H
-    img = [[BLACK] * W for _ in range(H)]
-    used = set()                                    # cells taken by something other than stars
-
-    def put(x, y, c):
-        if 0 <= x < W and 0 <= y < H:
-            img[y][x] = c
-            used.add((x // 8, y // 8))
-
-    def text(s, x, y, c):
-        for gy, row in enumerate(glyphs(s, args.font)):
-            for gx, bit in enumerate(row):
-                if bit:
-                    put(x + gx, y + gy, c)
-        for cy in range(y // 8, (y + 7) // 8 + 1):  # reserve the cells, also where a glyph has no pixels
-            for cx in range(x // 8, (x + len(s) * 8 - 1) // 8 + 1):
-                used.add((cx, cy))
-
-    # the m64 logo: native pixel art, x2, one colour
-    lw, lh, logo = png_read(args.logo)
-    lx, ly = (W - lw * 2) // 2, 8
-    for y in range(lh):
-        for x in range(lw):
-            if sum(logo[y][x]) > 60:
-                for dy in range(2):
-                    for dx in range(2):
-                        put(lx + x * 2 + dx, ly + y * 2 + dy, WHITE)
-    for cy in range(ly // 8, (ly + lh * 2 - 1) // 8 + 1):
-        for cx in range(lx // 8, (lx + lw * 2 - 1) // 8 + 1):
-            used.add((cx, cy))
-
-    # m64.io's blue stripe: a raster bar, blue with light blue lines
-    for y, c in enumerate([BLUE, LBLUE, BLUE, LBLUE, LBLUE, BLUE, LBLUE, BLUE]):
-        for x in range(W):
-            put(x, 48 + y, c)
-
-    text("SID-WIZARD", (W - 80) // 2, 64, LBLUE)
-
-    # "VESSEL LIVE" in a yellow box with rounded corners, like m64.io's NEW ON DISK
-    bx0, bx1, by0, by1 = 12, W - 13, 77, 94
-    for x in range(bx0 + 2, bx1 - 1):
-        put(x, by0, YELLOW); put(x, by0 + 1, YELLOW); put(x, by1, YELLOW); put(x, by1 - 1, YELLOW)
-    for y in range(by0 + 2, by1 - 1):
-        put(bx0, y, YELLOW); put(bx0 + 1, y, YELLOW); put(bx1, y, YELLOW); put(bx1 - 1, y, YELLOW)
-    for x, y in ((bx0 + 1, by0 + 1), (bx1 - 1, by0 + 1), (bx0 + 1, by1 - 1), (bx1 - 1, by1 - 1)):
-        put(x, y, YELLOW)
-    text("VESSEL LIVE", (W - 88) // 2, 82, YELLOW)
-
-    text("DEPACKING...", (W - 96) // 2, 106, GREY)
-
-    # the starfield, in the free cells: one colour per cell, like m64.io's dots
-    rnd = random.Random(args.seed)
-    for cy in range(H // 8):
-        for cx in range(W // 8):
-            if (cx, cy) in used or rnd.random() < 0.35:
-                continue
-            c = rnd.choice([WHITE, WHITE, LGREY, LGREY, GREY, DGREY, LBLUE])
-            for _ in range(1 if rnd.random() < 0.8 else 2):
-                img[cy * 8 + rnd.randrange(8)][cx * 8 + rnd.randrange(8)] = c
-
-    png_write(args.png, [[PALETTE[c] for c in row] for row in img])
-    print("design -> %s" % args.png)
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -247,12 +168,6 @@ def main():
     p = sub.add_parser("show"); p.add_argument("prg"); p.add_argument("png")
     p.add_argument("--full", action="store_true"); p.add_argument("--scale", type=int, default=1)
     p.set_defaults(fn=cmd_show)
-    p = sub.add_parser("design"); p.add_argument("png")
-    p.add_argument("--logo", default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                                  "..", "..", "sources", "graphics", "m64-logo.png"))
-    p.add_argument("--font", default=os.path.expanduser("~/space/64/m64.io/fonts/C64_Pro_Mono-STYLE.ttf"))
-    p.add_argument("--seed", type=int, default=64)
-    p.set_defaults(fn=cmd_design)
     args = ap.parse_args()
     args.fn(args)
 

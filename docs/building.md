@@ -67,7 +67,6 @@ whenever the PNG changes, and reports any cell with more than 2 colours.
 ```sh
 tools/gfx/splash.py build sources/graphics/splash-vessel-live.png sources/graphics/sw-splash-vessel.prg
 tools/gfx/splash.py show sources/graphics/sw-splash-vessel.prg preview.png --scale 4
-tools/gfx/splash.py design new.png    # regenerate the generated design (needs ImageMagick and the C64 TrueType font)
 ```
 
 Paint in any pixel editor at native size; colours are matched to the nearest C64 colour (Pepto palette).
