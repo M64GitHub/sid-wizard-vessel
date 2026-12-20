@@ -157,7 +157,8 @@ history is in my earlier fork, [M64GitHub/sid-wizard](https://github.com/M64GitH
 - **Oct 2021:** wait for MIDI Start, so all devices begin together
 - **Apr 2023:** this repo; the live version: orderlist moves, F3 hold, F1 continue, a "V for Vessel" in the
   logo sprite
-- **Dec 2026:** sw-live-1.1.0: new splash, reproducible build, 1SID-only build, docs, testing in VICE
+- **Dec 2026:** sw-live-1.1.0: reproducible build, 1SID-only build, new header sprites, docs, testing in VICE;
+  sw-live-1.1.1: the splash, hand-pixelled by M64
 
 ![The first sync display, 2021](manuals/VESSELSYNC-DISPLAY.png)
 
