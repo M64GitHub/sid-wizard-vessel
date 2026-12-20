@@ -407,41 +407,41 @@ addDesPt clc  ;add 8bit value in Accu to 16bit destination-pointer
 .cerror *>=BitmapCol,"!!! Colour-map area reached. Too much code below !!!"
 SplashColorMap
 ;        .binary "graphics/sw-splash-hires.colmap",2
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+0*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+1*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+2*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+3*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+4*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+5*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+6*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+7*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+8*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+9*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+10*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+11*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+12*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+13*40,16
-        .binary "graphics/sw-splash-hires.prg",2+$1f40+14*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+0*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+1*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+2*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+3*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+4*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+5*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+6*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+7*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+8*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+9*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+10*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+11*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+12*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+13*40,16
+        .binary "graphics/sw-splash-vessel.prg",2+$1f40+14*40,16
 SplashColorMapEnd
 
 ;--------------------------bitmap-data-------------------
 SplashBitmap ;converted from the PNG by enthusi's png2hires.py script
 ;        .binary "graphics/sw-splash-hires.bitmap",2
-        .binary "graphics/sw-splash-hires.prg",2+0*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+1*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+2*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+3*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+4*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+5*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+6*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+7*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+8*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+9*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+10*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+11*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+12*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+13*$140,$80
-        .binary "graphics/sw-splash-hires.prg",2+14*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+0*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+1*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+2*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+3*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+4*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+5*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+6*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+7*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+8*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+9*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+10*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+11*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+12*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+13*$140,$80
+        .binary "graphics/sw-splash-vessel.prg",2+14*$140,$80
 SplashBitmapEnd
 
 ;-------------------------------------------------------------------------------

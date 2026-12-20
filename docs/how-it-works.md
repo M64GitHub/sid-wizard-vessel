@@ -235,6 +235,10 @@ It's redrawn on the main loop's slow pass. Follow play is always on, for orienta
   BROWNISH, RED&GREY and AMISH (9 → 6 themes).
 - A "V for Vessel" in the logo sprite (`altplayers.inc`).
 - The startup menu reads "SW VESSEL-LIVE M64".
+- A new splash picture: the m64 logo, a raster bar, "SID-WIZARD", "VESSEL LIVE", a starfield. It's painted as
+  `sources/graphics/splash-vessel-live.png` and converted to hires by `tools/gfx/splash.py`
+  ([building.md](building.md#the-splash-picture)); the splash code itself is unchanged. Hermit's original
+  picture stays in `sources/graphics/sw-splash-hires.prg` / `.hbm`.
 
 ## Memory: where the code lives
 

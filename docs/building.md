@@ -57,6 +57,21 @@ differently, so the result isn't byte-identical to the released files. The Makef
 to an `RTS` (paste in `insdelcopy.inc`, jump-to-instrument in `keyhandler.inc`); with 64tass 1.60 both would
 silently stop working. They're plain `beq` now, which assembles to the same bytes as before with every 64tass.
 
+## The splash picture
+
+The splash is painted as a PNG: [`sources/graphics/splash-vessel-live.png`](../sources/graphics/splash-vessel-live.png),
+128×120 pixels (16×15 character cells), C64 colours, at most 2 colours per 8×8 cell (hires). `make` converts it
+with [`tools/gfx/splash.py`](../tools/gfx/splash.py) (pure Python 3) into `sources/graphics/sw-splash-vessel.prg`
+whenever the PNG changes, and reports any cell with more than 2 colours.
+
+```sh
+tools/gfx/splash.py build sources/graphics/splash-vessel-live.png sources/graphics/sw-splash-vessel.prg
+tools/gfx/splash.py show sources/graphics/sw-splash-vessel.prg preview.png --scale 4
+tools/gfx/splash.py design new.png    # regenerate the generated design (needs ImageMagick and the C64 TrueType font)
+```
+
+Paint in any pixel editor at native size; colours are matched to the nearest C64 colour (Pepto palette).
+
 ## Reproducible
 
 With these tools the build is byte-identical to the committed `application/` files. The

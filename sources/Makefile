@@ -32,7 +32,7 @@ SW-SOURCES+=include/midisubs.inc include/vessel/vesselsubs.inc include/vessel/ve
 SM-SOURCES=settings.cfg SWM-spec.src include/player.asm include/packdepack.inc
 SM-SOURCES+=include/keyhandler.inc include/menu.inc include/altplayers.inc
 UM-SOURCES=../manuals/SID-Wizard-$(APPVERSION)-UserManual.txt $(EXASWMDIR)/sid-exports/flashitback.sid
-SWS-SOURCES=graphics/sw-splash-hires.prg
+SWS-SOURCES=graphics/sw-splash-vessel.prg
 SNG-SOURCES=sng2swm/sng2swm.cpp sng2swm/sng.h sng2swm/swm.h
 SW-SOURCE=editor.asm
 SM-SOURCE=exporter.asm
@@ -86,6 +86,10 @@ upload: $(BINARYDIR)/$(APPNAME1)-$(APPVERSION).prg
 
 toolcheck:
 	@case "$(EXOMIZER_VERSION)" in 2.0.[7-9]) ;; *) echo "exomizer '$(EXOMIZER_VERSION)' found, need 2.0.7..2.0.9 (3.x breaks the splash; see ../docs/building.md)"; exit 1;; esac
+
+#splash picture: painted as a PNG (C64 palette, max. 2 colours per 8x8 cell), converted to hires
+graphics/sw-splash-vessel.prg: graphics/splash-vessel-live.png ../tools/gfx/splash.py
+	python3 ../tools/gfx/splash.py build $< $@
 
 wizard: $(BINARYDIR)/$(SW-SPLASH)
 wizardlabels: $(SW-SOURCE) $(SW-SOURCES)

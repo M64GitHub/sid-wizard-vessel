@@ -40,6 +40,10 @@ RUN
 (`sw-vessel-kernal` is the KERNAL-load version, for fastloader cartridges that clash with SID-Wizard's own
 loader, like the Final Cartridge III.)
 
+The splash shows while the editor depacks:
+
+![Splash](images/00-splash.png)
+
 The startup menu lets you pick the player type. Pick the one your tune was made with (club64 uses EXTRA) and
 press RETURN.
 
