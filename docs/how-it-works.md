@@ -237,7 +237,7 @@ It's redrawn on the main loop's slow pass. Follow play is always on, for orienta
   edited as a PNG ([building.md](building.md#the-header-sprites)). The player types other than NORMAL show their
   type letter in it, as in Hermit's original (`altplayers.inc`, `SetTypeIcon`).
 - The startup menu reads "SW VESSEL-LIVE M64".
-- A new splash picture, hand-pixelled by M64: "S.I.D. WIZARD", "VESSEL LIVE", SID-Wizard's WFARP table, an
+- A new splash picture, hand-pixelled: "S.I.D. WIZARD", "VESSEL LIVE", SID-Wizard's WFARP table, an
   oscilloscope, the m64 logo and a starfield. It's painted as `sources/graphics/splash-vessel-live.png` and
   converted to hires by `tools/gfx/splash.py` ([building.md](building.md#the-splash-picture)); the splash code
   itself is unchanged. Hermit's original

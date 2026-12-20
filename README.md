@@ -14,7 +14,7 @@ SID-Wizard 1.9 brought a PC version with PC MIDI. This one is made for the stage
 [Vessel](https://github.com/anarkiwi/vessel) MIDI interface: no laptop in the chain.
 
 It's [SID-Wizard](https://csdb.dk/release/?id=165302) 1.8.7 by Hermit, as ported to Vessel by anarkiwi. On top
-of that port, M64 moved playback from the raster interrupt to an NMI driven by the MIDI clock, reworked the UI
+of that port, I moved playback from the raster interrupt to an NMI driven by the MIDI clock, reworked the UI
 for live use and added the live controls.
 
 ## What it does
