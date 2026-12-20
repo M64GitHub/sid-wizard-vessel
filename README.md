@@ -1,171 +1,165 @@
-# SID-Wizard-Vessel 1.8.7 / live sync
+# SID-Wizard-Vessel Live
 
-**SID-Wizard on a real C64, locked to external MIDI clock, for playing live.**
+**SID-Wizard on a stock C64, locked to external MIDI clock, made for playing live.**
 
-Press play on your drum machine, sequencer or DAW, and the C64 comes in on the one and stays in time. While it plays you can jump around the song, loop a pattern and mute channels.
+[Download](#download) · [Walkthrough](docs/live-manual.md) · [Keys](#keys) · [Limitations](#limitations) · [Building](docs/building.md) · [Testing in VICE](#testing-in-vice) · [How it works](docs/how-it-works.md)
 
-This is [SID-Wizard](https://csdb.dk/release/?id=165302) 1.8.7 by Hermit, as ported to the [Vessel](https://github.com/anarkiwi/vessel) MIDI interface by anarkiwi. On top of that port I added the sync engine, a status window and the live controls: about 1,250 lines of 6502 assembly.
+![Hold a pattern, move on in the orderlist, continue: the jump lands on the pattern end](docs/images/hold-move-continue.gif)
 
-![SID-Wizard-Vessel in sync mode](https://user-images.githubusercontent.com/84202356/232265826-bd0bfb01-f728-4c70-bf0b-20333d5b59da.png)
+Press play on your drum machine, sequencer or DAW, and the C64 comes in on the one and stays in time. While it
+plays you rearrange the song on the fly: jump around in the orderlist, hold a pattern, pick the next place while
+it loops, and let go. The jump always lands on the pattern end, on the beat.
 
-*Sync mode: the editor on the left, the status window on the right (waveforms, instruments, previous and current pattern, the next orderlist entries, pulse and filter meters, the channel 3 oscilloscope).*
+SID-Wizard 1.9 brought a PC version with PC MIDI. This one is made for the stage, on a **stock C64** with a
+[Vessel](https://github.com/anarkiwi/vessel) MIDI interface: no laptop in the chain.
 
-[![SID-Wizard-Vessel feature demonstration](http://img.youtube.com/vi/GRh49hOucJw/0.jpg)](http://www.youtube.com/watch?v=GRh49hOucJw)
+It's [SID-Wizard](https://csdb.dk/release/?id=165302) 1.8.7 by Hermit, as ported to Vessel by anarkiwi. On top
+of that port, M64 moved playback from the raster interrupt to an NMI driven by the MIDI clock, reworked the UI
+for live use and added the live controls.
 
-*Feature demonstration on YouTube.*
+## What it does
 
-## Features
+- **Locked to MIDI clock.** Every MIDI clock is an NMI, and every NMI is one player tick. The C64 follows your
+  clock, not its own raster.
+- **Starts with the band.** Sync mode waits for MIDI Start, so everything begins together. MIDI Stop drops back
+  to the editor.
+- **Rearrange while it plays.** Cursor up/down moves the playback position in the orderlist. The playing pattern
+  finishes first, then playback continues from the new position.
+- **Hold and continue.** F3 loops the playing pattern; meanwhile move wherever you want; F1 lets go, and the jump
+  happens at the pattern end.
+- **Mute** tracks with SHIFT 1-3, and keep editing: the editor stays live.
+- **Status window** with waveforms, instruments, previous and current patterns, the next orderlist entries,
+  pulse and filter meters and the channel 3 oscilloscope.
 
-- **External MIDI clock sync, in an NMI.** Every MIDI clock makes Vessel fire an NMI, and each NMI is one player tick. The C64 follows your clock, not its own raster.
-- **Starts with the band.** Sync mode waits for MIDI Start, so everything begins together. MIDI Stop drops back to the editor.
-- **Move through the song while it plays.** Cursor up/down moves the playback position in the orderlist. The playing pattern finishes first, then playback continues from the new position.
-- **Hold a pattern.** F3 loops the current pattern (the oscilloscope turns green), F1 lets it go (purple).
-- **Mute channels** with SHIFT 1-3, as in normal SID-Wizard.
-- **Status window** in place of the instrument editor, since the border sprites are gone in sync mode (see below).
+| | |
+|---|---|
+| ![Armed, waiting for MIDI Start](docs/images/05-armed.png) | ![F3: hold](docs/images/09-hold.png) |
+| Armed: the status window replaces the instrument editor | F3 hold: the oscilloscope turns green |
 
-The Vessel README lists this fork as a supported app: *"the M64 fork uses Vessel's NMI-on-MIDI-clock for tighter sync"*. Its protocol is documented in the Vessel repo as [test/sidwizard/PROTOCOL.md](https://github.com/anarkiwi/vessel/blob/main/test/sidwizard/PROTOCOL.md).
+[Feature demonstration on YouTube](http://www.youtube.com/watch?v=GRh49hOucJw) (2023).
 
 ## Playing live
 
-1. Connect Vessel to the user port and your MIDI gear to Vessel.
-2. In SID-Wizard, select MIDI device **VESSEL**.
-3. Set the tune's **tempo to 06** (see [why](#why-tempo-06)).
-4. Open the menu and choose **SYNC MODE**. SID-Wizard returns to the editor, armed.
+1. Vessel on the user port, your MIDI gear on Vessel's MIDI in.
+2. Load SID-Wizard-Vessel (`LOAD"SW-VESSEL-LIVE",8`, `RUN`), then your tune: single-speed, **tempo 06**, at most
+   90 patterns.
+3. F8 menu: **MIDIDEV** → **VESSEL**.
+4. F8 menu: **SYNC MODE**. SID-Wizard returns to the editor, armed.
 5. Press play on your MIDI gear. SID-Wizard starts on the first clock after MIDI Start.
 
-Keys in sync mode:
+The full walkthrough with screenshots of every step: **[docs/live-manual.md](docs/live-manual.md)**.
 
-| Key | What it does |
+## Keys
+
+| Key | in sync mode |
 |---|---|
-| Cursor up / down | move the playback position back / forward in the orderlist; the jump happens at the end of the playing pattern |
-| F3 | hold: loop the playing pattern (oscilloscope green) |
-| F1 | continue: release the hold and play on from the current position (oscilloscope purple); also sends MIDI Start out |
-| SHIFT 1-3 | mute / unmute channel 1-3 |
+| Cursor down / up | move the playback position forward / back in the orderlist; the jump happens at the end of the playing pattern |
+| F3 | hold: loop the playing pattern (oscilloscope green); again to release |
+| F1 | continue: play on from the current position (oscilloscope purple); also sends MIDI Start out |
+| SHIFT + 1-3 | mute / unmute track 1-3 |
 | F4 or MIDI Stop | leave sync mode |
 
-Notes:
-
-- You can move to a virtual position -1, so the next pattern played is the song start: a way to play the song again from the top.
-- Follow play is always on, for orientation.
-- MIDI Stop leaves sync mode. Enter it again to wait for the next MIDI Start, and all devices start together again.
-
-## How it works
-
-### One MIDI clock, one player tick
-
-Stock SID-Wizard does everything in a raster interrupt: playback, keyboard, display, opening the borders for the sprites. In sync mode SID-Wizard-Vessel:
-
-1. switches the raster interrupt off;
-2. tells Vessel (command `FD 04 09`) to pulse CIA2's /FLAG line for MIDI realtime messages only: clock, start, stop;
-3. enables only the /FLAG interrupt on CIA2 (`$90` to `$DD0D`), so each pulse is an NMI;
-4. keeps the editor running in a new main loop.
-
-The NMI handler (`sources/include/vessel/vesselnmi.inc`):
-
-```asm
-VESSELNMI  pha ...              ; save A, X, Y and $01
-        lda #$35
-        sta banksel             ; I/O on: the editor may have banked it out
-        bit $dd0d               ; acknowledge CIA2, re-arm the NMI
-        jsr NMIReadMIDI         ; read Vessel, flag START / STOP
-        lda NMI_MIDI_START
-        beq _exitNMI            ; not started yet: ignore clocks
-        cpy #MIDI.TimingClock   ; $F8?
-        bne _exitNMI
-        jsr playadapter.playsubb    ; one player tick
-        jsr playadapter.followplay
-        ...
-```
-
-Details that matter:
-
-- **`$01` is forced to `$35`** because SID-Wizard's display code often runs with I/O banked out, and an NMI can arrive at any moment.
-- **The port is always left in output mode**, SID-Wizard's idle state for Vessel, so a MIDI byte the editor is sending survives an NMI landing in the middle of it.
-- **MIDI Stop is only flagged in the NMI.** The main loop does the actual exit.
-- **The player itself (`player.asm`) is untouched.** Everything works through SID-Wizard's own player entry points and variables.
-
-### Why tempo 06
-
-MIDI clock runs at 24 pulses per quarter note, and SID-Wizard's tempo is ticks per row. At tempo 6 that's 4 rows per beat, so one row is a 16th note. At 125 BPM, 24 × 125 / 60 = 50 clocks per second: exactly the PAL frame rate, so a tune sounds just as it does without sync.
-
-### Moving in the orderlist
-
-SID-Wizard reads the next orderlist entry only when a pattern ends (`ldy SEQPOS,x` / `iny`). So moving the playback position just changes those position bytes, and the jump happens at the next pattern boundary:
-
-```asm
-; cursor up in sync mode (sources/include/keyhandler.inc)
-        ldx player.SEQPOS
-        inx
-        beq +                   ; already at -1 ($FF): stop
-        dec player.SEQPOS
-        dec player.SEQPOS+7
-        dec player.SEQPOS+14    ; all three tracks
-        rts
-```
-
-Position -1 is simply `$FF`: the player's own `iny` wraps it to 0, the song start. Cursor down stops at the end of the orderlist.
-
-**F3** uses SID-Wizard's own self-modifying pattern loop: the player's `LDY SEQPOS,X` is rewritten to `JMP PTNPLAY`. **F1** puts the original instruction back.
-
-### The status window
-
-With the raster interrupt off there are no border sprites, so sync mode draws its own status window in screen columns 30-39, where the instrument editor normally is:
-
-- `VESSEL NMI`: the "NMI" blinks once playback has started
-- WF and INS: current waveform and instrument per channel
-- PRV and PTN: previous and current pattern per channel
-- the next 15 orderlist entries per track
-- two of SID-Wizard's border sprites moved onto the screen: the pulse width / filter meters and the channel 3 oscilloscope
-
-The keyboard is read on every pass of the main loop, and the display is redrawn every 4th pass.
-
-![The first sync display, 2021](manuals/VESSELSYNC-DISPLAY.png)
-
-*The first sync display from 2021, a full screen of status. It later moved into the editor as the window above.*
-
-### Menu
-
-![SYNC MODE in the menu](sources/graphics/2-2.png)
-
-The menu gets a new **SYNC MODE** entry in the VESSEL colour theme. The menu was already full, so a separator line made room. Selecting it enters sync mode; F4 or MIDI Stop leaves it.
+You can move to a virtual position -1: the next pattern played is then the song start. Follow play is always on.
 
 ## Limitations
 
-- **Single-speed tunes only:** sync calls the single-speed player, so multispeed tunes don't sync.
-- **1SID only:** the 2SID and 3SID builds were dropped from this version.
-- **Aligned orderlists:** cursor up/down moves all three tracks together, which assumes their orderlists line up.
+To make room for the sync code, some of SID-Wizard's limits had to come down:
+
+| | SID-Wizard 1.8 | this version | why |
+|---|---|---|---|
+| Patterns | 100 | **90** | the sync code (2.4 KB at `$C36B–$CCFE`) lives where patterns 91-100 were |
+| SID chips | 1, 2 or 3 | **1** | the 2SID and 3SID editors no longer fit (their code area is 32 / 28 bytes too big) |
+| Colour themes | 9 | **6** | four themes made room for the VESSEL theme |
+| HerMIDI | yes | no | already off in anarkiwi's Vessel port |
+| Instruments, subtunes | 36, 8 | 36, 8 | unchanged |
+
+- **Single-speed tunes only:** sync plays one tick per clock with the single-speed player.
+- **Tempo 06** for correct timing ([why](docs/how-it-works.md#why-tempo-06)).
+- **Orderlists should line up:** cursor up/down moves all three tracks together.
 - **MIDI notes are ignored in sync mode:** Vessel only forwards clock, start and stop.
+- **Tested on an original PAL C64.** 2SID/3SID are not built and untested.
+- Hermit's manual still says 100 patterns.
+
+## Download
+
+The programs and disks are in [`application/`](application) and on the
+[releases page](https://github.com/M64GitHub/sid-wizard-vessel/releases) (tags `sw-live-X.Y.Z`):
+
+| file | |
+|---|---|
+| `SID-Wizard-Vessel-1.8.prg` | the editor |
+| `SID-Wizard-Vessel-1.8-KERNALload.prg` | the same with KERNAL load/save, for fastloader cartridges like the Final Cartridge III |
+| `SID-Wizard-Vessel-1.8-disk1.d64` | editor, SID-Maker, manual, example tunes |
+| `SID-Wizard-Vessel-1.8-disk2.d64` | more example tunes |
+| `SID-Wizard-Vessel-instruments.d64` | instruments |
 
 ## Building
 
-Requires [64tass](https://sourceforge.net/projects/tass64/), exomizer and c1541 (from VICE). In `sources/`:
+64tass, c1541 from VICE, and **exomizer 2.0.7 – 2.0.9** (newer ones break the splash; `tools/build-exomizer.sh`
+builds 2.0.9). Then:
 
-```
-make            # everything into ../application
-make wizard     # just SID-Wizard-Vessel
-make wizardlabels   # VICE label file WIZARDLABELS.txt, for debugging in the monitor
-make wizarddump     # full assembler listing WIZARD.asm
+```sh
+cd sources && make
 ```
 
-The ready-built `SID-Wizard-Vessel-1.8.prg` and disk images are in `application/`.
+The build is byte-identical to the committed binaries, and a GitHub workflow checks that on every push. Details,
+including why exactly that exomizer: [docs/building.md](docs/building.md).
 
-## History
+## Testing in VICE
 
-My work started from anarkiwi's Vessel port of SID-Wizard 1.8.7, [anarkiwi/sid-wizard@a2f057d](https://github.com/anarkiwi/sid-wizard/commit/a2f057d) (May 2021). The 2021 history is in my earlier fork, [M64GitHub/sid-wizard](https://github.com/M64GitHub/sid-wizard) (branch `m64/sid-wizard-vessel`).
+VICE has no Vessel emulation, so [`tools/vice/vsync.py`](tools/vice) plays Vessel and a sequencer: a MIDI clock
+with Start and Stop, through VICE's remote monitor, in emulator RAM only.
 
-- **Jul 2021:** fork; VESSEL colour theme; SYNC MODE in the menu; first sync-in by polling
-- **Aug 2021:** first fully working NMI sync, with sound
-- **Sep 2021:** the status window moves into the editor; 1.0.0 NMI SYNC
-- **Oct 2021:** wait for MIDI Start, so all devices begin together
-- **Apr 2023:** this repo; the live version: orderlist moves, F3 hold, F1 continue, a "V for Vessel" in the logo sprite
+```sh
+tools/vice/vsync.py run --tune my-tune.swm    # VICE + SID-Wizard-Vessel, your tune on drive 8
+tools/vice/vsync.py setup                     # player, load the tune, MIDI device VESSEL, SYNC MODE
+tools/vice/vsync.py start                     # MIDI Start, clock at 125 BPM
+```
+
+Then play live with your keyboard in the VICE window. More commands (tempo, stop, snapshots, scripted keys,
+screenshots): [docs/testing-in-vice.md](docs/testing-in-vice.md).
+
+## How it works
+
+In sync mode the raster interrupt is off. Vessel pulses CIA2's /FLAG line for every MIDI realtime message, each
+pulse is an NMI, and every MIDI clock runs one tick of SID-Wizard's untouched player. The editor keeps running in
+a new main loop. Orderlist moves only change the player's position bytes, which it reads at the pattern end; hold
+uses SID-Wizard's own self-modifying pattern loop.
+
+The Vessel README lists this fork as a supported app: *"the M64 fork uses Vessel's NMI-on-MIDI-clock for tighter
+sync"*; the protocol is documented there in
+[test/sidwizard/PROTOCOL.md](https://github.com/anarkiwi/vessel/blob/main/test/sidwizard/PROTOCOL.md).
+
+The whole story, with code: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Credits
 
 - **SID-Wizard** by Hermit (Mihaly Horvath), with much help from Soci of Singular Crew
 - **Vessel** interface and the Vessel port of SID-Wizard by anarkiwi
-- **Sync engine, status window and live controls** by M64
+- **Sync engine, live controls and status window** by M64
 
 ---
+
+<details>
+<summary>History</summary>
+
+My work started from anarkiwi's Vessel port of SID-Wizard 1.8.7,
+[anarkiwi/sid-wizard@a2f057d](https://github.com/anarkiwi/sid-wizard/commit/a2f057d) (May 2021). The 2021
+history is in my earlier fork, [M64GitHub/sid-wizard](https://github.com/M64GitHub/sid-wizard) (branch
+`m64/sid-wizard-vessel`).
+
+- **Jul 2021:** fork; VESSEL colour theme; SYNC MODE in the menu; first sync-in by polling
+- **Aug 2021:** first fully working NMI sync, with sound
+- **Sep 2021:** the status window moves into the editor; 1.0.0 NMI SYNC
+- **Oct 2021:** wait for MIDI Start, so all devices begin together
+- **Apr 2023:** this repo; the live version: orderlist moves, F3 hold, F1 continue, a "V for Vessel" in the
+  logo sprite
+- **Dec 2026:** sw-live-1.1.0: reproducible build, 1SID-only build, docs, testing in VICE
+
+![The first sync display, 2021](manuals/VESSELSYNC-DISPLAY.png)
+
+*The first sync display from 2021, a full screen of status. It later moved into the editor as the status
+window.*
 
 <details>
 <summary>My original notes (2021, 2023)</summary>
@@ -266,6 +260,8 @@ playback starts, in follow play mode.
   Have a lot of fun!  =8] 
 
 ```
+
+</details>
 
 </details>
 
