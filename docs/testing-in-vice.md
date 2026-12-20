@@ -60,6 +60,7 @@ gitignored. Your own VICE settings are not touched: vsync runs VICE with its own
 | Vessel pulses /FLAG for each MIDI clock → NMI | CIA2 timer A fires the NMIs: 24 per quarter note, so 125 BPM = 50 Hz |
 | Vessel only sends NMIs while SID-Wizard has switched them on (`FD 04 09` on entering sync mode, `FD 04 00` on leaving) | `MIDIC64.setNMI` is hooked: when SID-Wizard installs `VESSELNMI` the timer NMI is enabled, any other vector disables it |
 | `NMIReadMIDI` reads `$F8` / `$FA` / `$FC` from Vessel | `NMIReadMIDI` is patched to `LDY #$F8 / RTS` (every NMI is a clock); Start and Stop set `NMI_MIDI_START` / `NMI_MIDI_STOP` directly |
+| outside sync mode SID-Wizard polls Vessel every frame; an idle Vessel answers "0 bytes" | the poll's byte-count read (`MIDIC64.GetData`) is patched to `LDY #0`. Without it, VICE's empty user port reads as 255 bytes every frame: the editor crawls and the header sprites miss the top border |
 | you press keys | SID-Wizard's `lda $dc01` keyboard reads become `jsr vkeys`, which ANDs the real keyboard with a virtual key matrix. The real keyboard keeps working |
 
 The helpers are in [`tools/vice/vhelper.asm`](../tools/vice/vhelper.asm), loaded at `$CF80`, in the free RAM

@@ -12,6 +12,7 @@ emulator RAM only (the release build is never touched):
     C64 in sync mode, exactly like Vessel's /FLAG pulses
   * NMIReadMIDI is patched to "LDY #$F8 / RTS": every NMI reads as a MIDI clock byte
   * MIDI Start / Stop set NMI_MIDI_START / NMI_MIDI_STOP, as NMIReadMIDI does for $FA / $FC
+  * outside sync mode Vessel is connected and idle: the per-frame poll reads 0 bytes
 
 Virtual keys: SID-Wizard scans the keyboard matrix itself, so VICE's keybuf can't reach it. Its "lda $dc01"
 reads become "jsr vkeys", which ANDs the real $dc01 with a virtual matrix. The real keyboard keeps working.
@@ -224,6 +225,12 @@ def install(mon, labels):
         lo, hi = mon.read(0xFFFA, 2)
         mon.write(0xDD0D, [0x81 if (hi << 8 | lo) == vnmi else 0x01], bank="io")
     mon.write(labels["NMIReadMIDI"], CLOCK_PATCH)
+    # an idle Vessel: VICE has nothing on the user port, so the per-frame poll in normal mode (MIDIC64.GetData)
+    # reads a byte count of $FF and copies 255 bytes every frame: the editor crawls and the header sprites miss
+    # the top border. A connected Vessel with nothing to send answers 0: "ldy $dd01" -> "ldy #0 / nop".
+    out = mon.cmd("hunt %04x %04x ac 01 dd" % (labels["MIDIC64:GetData"], labels["MIDIC64:GetData:VesselEmpty"]))
+    for addr in re.findall(r"^([0-9a-f]{4})", out, re.M):
+        mon.write(int(addr, 16), [0xA0, 0x00, 0xEA])
 
 
 def latch_for(bpm):
