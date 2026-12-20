@@ -1,8 +1,8 @@
 # SID-Wizard-Vessel Live: the manual
 
 Step by step from power-on to playing live in sync. The screenshots come from VICE with the fake MIDI clock of
-[`tools/vice`](testing-in-vice.md); on a real C64 with Vessel it looks the same. The tune is "MARIO TUNE 1"
-(club64) by M64.
+[`tools/vice`](testing-in-vice.md); on a real C64 with Vessel it looks the same. The tune is "CLUB64" by M64 (Mario64 in HVSC):
+[`examples/club64.swm`](../examples/club64.swm), also on disk 1.
 
 For the editor itself (patterns, instruments, tables) see Hermit's manual:
 [`manuals/SID-Wizard-1.8-UserManual.txt`](../manuals/SID-Wizard-1.8-UserManual.txt).
@@ -146,6 +146,8 @@ The live feature: hold a pattern, pick where to go next while it loops, then let
 
 **MIDI Stop** from your gear (or **F4**) leaves sync mode and returns to the normal editor. To play again, enter
 SYNC MODE again (F8 → SYNC MODE): SID-Wizard waits for the next MIDI Start, so all devices start together again.
+
+Known issue: after leaving sync mode, the sprites in the top border (the logo and the track headers) stay off.
 
 ## 11. Keys
 

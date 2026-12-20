@@ -17,7 +17,8 @@ Everything happens through VICE's remote monitor and in emulator RAM only: the r
 ## Quick start
 
 ```sh
-tools/vice/vsync.py run --tune my-tune.swm     # VICE + SID-Wizard-Vessel; drive 8: a disk with your tune(s)
+tools/vice/vsync.py run                        # VICE + SID-Wizard-Vessel; drive 8: the example tunes, club64 first
+                                               # (or: run --tune my-tune.swm)
 tools/vice/vsync.py setup                      # scripted: player, load the tune, MIDI device VESSEL, SYNC MODE
 tools/vice/vsync.py start                      # MIDI Start (+ clock at 125 BPM)
 ```
@@ -35,7 +36,7 @@ tools/vice/vsync.py start
 
 | command | does |
 |---|---|
-| `run [--tune F.swm ...] [--prg P]` | start VICE with the remote monitor and SID-Wizard-Vessel. Drive 8 gets a tune disk made from the given `.swm` files (default: `examples/*.swm`) |
+| `run [--tune F.swm ...] [--prg P]` | start VICE with the remote monitor and SID-Wizard-Vessel. Drive 8 gets a tune disk made from the given `.swm` files (default: `examples/*.swm`, `club64.swm` first) |
 | `setup [--player P] [--shots DIR]` | from the startup menu to "armed": player (default `extra`), load the first tune on the disk, MIDI device VESSEL, SYNC MODE; saves the snapshot `armed`. `--shots` takes a screenshot at each step |
 | `clock [BPM\|off]` | MIDI clock on (default 125 BPM) or off. It runs until you turn it off, like a sequencer that always sends clock |
 | `start [BPM]` | MIDI Start; turns the clock on first if it's off. Only works in sync mode, like on hardware |

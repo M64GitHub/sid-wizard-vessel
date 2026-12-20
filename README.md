@@ -78,6 +78,7 @@ To make room for the sync code, some of SID-Wizard's limits had to come down:
 - **Orderlists should line up:** cursor up/down moves all three tracks together.
 - **MIDI notes are ignored in sync mode:** Vessel only forwards clock, start and stop.
 - **Tested on an original PAL C64.** 2SID/3SID are not built and untested.
+- **Known issue:** after leaving sync mode, the sprites in the top border (logo, track headers) stay off.
 - Hermit's manual still says 100 patterns.
 
 ## Download
@@ -111,7 +112,7 @@ VICE has no Vessel emulation, so [`tools/vice/vsync.py`](tools/vice) plays Vesse
 with Start and Stop, through VICE's remote monitor, in emulator RAM only.
 
 ```sh
-tools/vice/vsync.py run --tune my-tune.swm    # VICE + SID-Wizard-Vessel, your tune on drive 8
+tools/vice/vsync.py run                       # VICE + SID-Wizard-Vessel; drive 8: the example tunes (or --tune my.swm)
 tools/vice/vsync.py setup                     # player, load the tune, MIDI device VESSEL, SYNC MODE
 tools/vice/vsync.py start                     # MIDI Start, clock at 125 BPM
 ```

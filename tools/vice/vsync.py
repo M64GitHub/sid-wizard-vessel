@@ -18,7 +18,7 @@ reads become "jsr vkeys", which ANDs the real $dc01 with a virtual matrix. The r
 
 Usage:
   vsync.py run [--tune F.swm ...] start VICE (remote monitor on) + SID-Wizard-Vessel; drive 8 gets a tune disk
-                                  made from the given .swm files (default: examples/*.swm)
+                                  made from the given .swm files (default: examples/*.swm, club64 first)
   vsync.py setup [--player P]     scripted: player (default extra), load the first tune on the disk,
                                   MIDI device VESSEL, SYNC MODE; saves the snapshot "armed"
   vsync.py snap save|load NAME    VICE snapshot (tools/vice/work/snapshots/); "snap load armed" = ready
@@ -525,7 +525,11 @@ def cmd_run(args):
     if monitor_up():
         sys.exit("vsync: a VICE with the remote monitor is already running (vsync.py quit first)")
     os.makedirs(WORK, exist_ok=True)
-    tunes = args.tune or sorted(glob.glob(os.path.join(REPO, "examples", "*.swm")))
+    if args.tune:
+        tunes = args.tune
+    else:                                  # club64 first: setup loads the first tune (the docs' screenshots)
+        tunes = sorted(glob.glob(os.path.join(REPO, "examples", "*.swm")),
+                       key=lambda t: (os.path.basename(t) != "club64.swm", t))
     make_tunedisk(tunes)
     cfg = os.path.join(WORK, "vice.rc")
     open(cfg, "a").close()                 # own config: your vicerc stays untouched
