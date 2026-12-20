@@ -233,7 +233,10 @@ It's redrawn on the main loop's slow pass. Follow play is always on, for orienta
   `run_menupoint_syncmode`). The author-info popup is skipped in sync mode.
 - The **VESSEL** colour theme (`displayer2.inc`). To make room, four of Hermit's themes went: BRIGHTER,
   BROWNISH, RED&GREY and AMISH (9 → 6 themes).
-- A "V for Vessel" in the logo sprite (`altplayers.inc`).
+- A "V for Vessel" after "1.8" in the logo, for the normal player; the other player types show their type
+  letter there, as in Hermit's original (`altplayers.inc`, `SetTypeIcon`).
+- The header sprites (the logo band in the top border) can be edited as a PNG
+  ([building.md](building.md#the-header-sprites)).
 - The startup menu reads "SW VESSEL-LIVE M64".
 - A new splash picture: the m64 logo, a raster bar, "SID-WIZARD", "VESSEL LIVE", a starfield. It's painted as
   `sources/graphics/splash-vessel-live.png` and converted to hires by `tools/gfx/splash.py`

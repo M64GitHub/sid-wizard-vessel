@@ -72,6 +72,25 @@ tools/gfx/splash.py design new.png    # regenerate the generated design (needs I
 
 Paint in any pixel editor at native size; colours are matched to the nearest C64 colour (Pepto palette).
 
+## The header sprites
+
+The logo band in the top border is 7 hires sprites side by side, X-expanded on screen. It's painted as
+[`sources/graphics/sw-header.png`](../sources/graphics/sw-header.png): 168×21, one image pixel per sprite pixel,
+any non-black pixel is set. `make` converts it with [`tools/gfx/sprites.py`](../tools/gfx/sprites.py) into
+`sources/graphics/sw-header.prg`. A 336×21 version with doubled pixels works too (handy in GIMP).
+
+In Aseprite, *Sprite → Properties → Pixel Aspect Ratio: Double-wide Pixels (2:1)* shows it as on screen.
+
+The editor writes into parts of the header while it runs (track and pattern numbers, octave, tempo, the meters,
+the oscilloscope, the letter after "1.8"): pixels painted there are replaced on screen.
+[`sw-header-guide.png`](../sources/graphics/sw-header-guide.png) shows those areas (yellow: written by the
+editor, red: changes while playing); load it as a layer while painting.
+
+```sh
+tools/gfx/sprites.py export sources/graphics/sw-header.prg header.png [--wide]
+tools/gfx/sprites.py build header.png sources/graphics/sw-header.prg
+```
+
 ## Reproducible
 
 With these tools the build is byte-identical to the committed `application/` files. The

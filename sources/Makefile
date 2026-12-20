@@ -87,6 +87,10 @@ upload: $(BINARYDIR)/$(APPNAME1)-$(APPVERSION).prg
 toolcheck:
 	@case "$(EXOMIZER_VERSION)" in 2.0.[7-9]) ;; *) echo "exomizer '$(EXOMIZER_VERSION)' found, need 2.0.7..2.0.9 (3.x breaks the splash; see ../docs/building.md)"; exit 1;; esac
 
+#header sprites (logo band in the top border): painted as a PNG, 168x21, see ../tools/gfx/sprites.py
+graphics/sw-header.prg: graphics/sw-header.png ../tools/gfx/sprites.py
+	python3 ../tools/gfx/sprites.py build $< $@
+
 #splash picture: painted as a PNG (C64 palette, max. 2 colours per 8x8 cell), converted to hires
 graphics/sw-splash-vessel.prg: graphics/splash-vessel-live.png ../tools/gfx/splash.py
 	python3 ../tools/gfx/splash.py build $< $@
