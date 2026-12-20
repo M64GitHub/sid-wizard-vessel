@@ -33,7 +33,8 @@ SPLASH_W, SPLASH_H = 128, 120          # 16 x 15 cells
 
 # ------------------------------------------------------------------------------------------- minimal PNG I/O
 def png_read(path):
-    """8-bit, non-interlaced PNG (grey, RGB, palette, grey+alpha, RGBA) -> (w, h, [[(r,g,b)]])."""
+    """Non-interlaced PNG -> (w, h, [[(r,g,b)]]). Palette and grey: 1, 2, 4 or 8 bits per pixel (Aseprite saves
+    a 16-colour picture as 4-bit indexed); RGB, grey+alpha, RGBA: 8 bits."""
     data = open(path, "rb").read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         sys.exit("splash: %s is not a PNG" % path)
@@ -48,11 +49,13 @@ def png_read(path):
             plte = [tuple(chunk[i:i + 3]) for i in range(0, len(chunk), 3)]
         elif typ == b"IDAT":
             idat += chunk
-    if depth != 8 or interlace:
-        sys.exit("splash: %s: only 8-bit, non-interlaced PNGs" % path)
-    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    if interlace or depth == 16 or (depth < 8 and ctype not in (0, 3)):
+        sys.exit("splash: %s: needs a non-interlaced PNG, 8 bits per channel (or 1/2/4-bit palette/grey)" % path)
+    bits = depth * channels                         # bits per pixel
+    bpp = max(1, bits // 8)                         # bytes per pixel, for the filters
     raw = zlib.decompress(idat)
-    stride = w * bpp
+    stride = (w * bits + 7) // 8
     prev = bytearray(stride)
     rows = []
     for y in range(h):
@@ -75,7 +78,13 @@ def png_read(path):
         prev = line
         px = []
         for x in range(w):
-            v = line[x * bpp:(x + 1) * bpp]
+            if depth < 8:                           # packed palette index / grey level, MSB first
+                pos = x * depth
+                v = [(line[pos >> 3] >> (8 - depth - (pos & 7))) & ((1 << depth) - 1)]
+                if ctype == 0:
+                    v = [v[0] * 255 // ((1 << depth) - 1)]
+            else:
+                v = line[x * bpp:(x + 1) * bpp]
             if ctype == 3:
                 px.append(plte[v[0]])
             elif ctype in (0, 4):
