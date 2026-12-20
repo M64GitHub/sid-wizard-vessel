@@ -1,2 +1,6 @@
 .DS_Store
 
+plan/
+tools/vice/work/
+__pycache__/
+dist/
