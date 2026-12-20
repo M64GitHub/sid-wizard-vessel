@@ -2323,7 +2323,7 @@ goInsCh jsr commonsubs.setptnptr  ;prepare pattern pointers
         inx             ;second column
         jsr commonsubs.instpt1
         and #$7f
-        geq rereter     ;if instrument is 0
+        beq rereter     ;if instrument is 0 ;m64: was 'geq', which 64tass 1.60+ turns into an unconditional RTS
         cmp #maxinstamount ;max number of instrument. Don't select instrument if bigger than $3e.
         bmi goInstA
 chGoChd sec

@@ -255,7 +255,7 @@ pastebuf .proc
         jmp pastend
 +       jsr setptpt
         jsr commonsubs.compcur ;output: Accu holds absolute pattern-rowposition under cursor, x-current track, y-current pattern
-        geq pastend     ;pastend ;if cursor at end of pattern, no process
+        beq pastend     ;pastend ;if cursor at end of pattern, no process ;m64: was 'geq', which 64tass 1.60+ turns into an unconditional RTS
         sta xdetlo2+1
         clc             ;accu holds absolute rownumber of cursor here
         adc bufflen+1   ;Accu holds end of paste in memory here ;sum can be larger than 255! 16 bit addition needed!
