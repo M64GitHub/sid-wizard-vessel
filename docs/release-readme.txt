@@ -45,6 +45,7 @@ Credits
 -------
   SID-Wizard by Hermit (Mihaly Horvath), with much help from Soci of Singular Crew
   Vessel and the Vessel port of SID-Wizard by anarkiwi
-  Sync engine, live controls and status window by M64
+  Sync engine, live controls, status window, graphics by M64 / F4CG
 
 Source, docs, walkthrough and how it works: https://github.com/M64GitHub/sid-wizard-vessel
+csdb: https://csdb.dk/release/?id=266755    Homepage: https://m64.io/sw-vessel/

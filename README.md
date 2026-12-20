@@ -85,8 +85,9 @@ To make room for the sync code, some of SID-Wizard's limits had to come down:
 
 ## Download
 
-The programs and disks are in [`application/`](application) and on the
-[releases page](https://github.com/M64GitHub/sid-wizard-vessel/releases) (tags `sw-live-X.Y.Z`):
+The programs and disks are on [csdb](https://csdb.dk/release/?id=266755), on
+[m64.io](https://m64.io/sw-vessel/), on the [releases page](https://github.com/M64GitHub/sid-wizard-vessel/releases)
+(tags `sw-live-X.Y.Z`) and in [`application/`](application):
 
 | file | |
 |---|---|
@@ -139,7 +140,7 @@ The whole story, with code: [docs/how-it-works.md](docs/how-it-works.md).
 
 - **SID-Wizard** by Hermit (Mihaly Horvath), with much help from Soci of Singular Crew
 - **Vessel** interface and the Vessel port of SID-Wizard by anarkiwi
-- **Sync engine, live controls, status window and splash** by M64
+- **Sync engine, live controls, status window, header and splash** by M64 / F4CG
 
 ---
 
