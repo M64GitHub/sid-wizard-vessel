@@ -78,7 +78,9 @@ To make room for the sync code, some of SID-Wizard's limits had to come down:
 - **Orderlists should line up:** cursor up/down moves all three tracks together.
 - **MIDI notes are ignored in sync mode:** Vessel only forwards clock, start and stop.
 - **Tested on an original PAL C64.** 2SID/3SID are not built and untested.
-- **Known issue:** after leaving sync mode, the sprites in the top border (logo, track headers) stay off.
+- **Select MIDI device VESSEL only with a Vessel connected.** Without one (the menu shows `MIDIDEV! VESSEL`),
+  the editor slows down and the sprites in the top border disappear: the MIDI poll reads the empty user port as
+  255 bytes every frame. In VICE, [`tools/vice`](tools/vice) takes care of it.
 - Hermit's manual still says 100 patterns.
 
 ## Download

@@ -63,7 +63,9 @@ four rows per beat ([details](how-it-works.md#why-tempo-06)).
 
 F8, go down to **MIDIDEV**, press RETURN until it shows **VESSEL**. On a real Vessel you'll see `MIDIDEV: VESSEL`;
 a `!` instead of the `:` means SID-Wizard couldn't talk to the device (in VICE that's expected: there's no
-Vessel).
+Vessel). Without an answering Vessel the editor slows down and the sprites in the top border disappear: the MIDI
+poll reads the empty user port as 255 bytes every frame. (In VICE, [`tools/vice`](testing-in-vice.md) emulates an
+idle Vessel.)
 
 ![MIDI device VESSEL](images/03-menu-mididev.png)
 
@@ -150,8 +152,6 @@ The live feature: hold a pattern, pick where to go next while it loops, then let
 
 **MIDI Stop** from your gear (or **F4**) leaves sync mode and returns to the normal editor. To play again, enter
 SYNC MODE again (F8 → SYNC MODE): SID-Wizard waits for the next MIDI Start, so all devices start together again.
-
-Known issue: after leaving sync mode, the sprites in the top border (the logo and the track headers) stay off.
 
 ## 11. Keys
 
