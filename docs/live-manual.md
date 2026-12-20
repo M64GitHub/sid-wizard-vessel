@@ -76,7 +76,8 @@ Two rows further down: **SYNC MODE**, RETURN.
 ![SYNC MODE in the menu](images/04-menu-sync-mode.png)
 
 SID-Wizard returns to the editor, **armed**. The instrument window is replaced by the status window, and nothing
-plays until MIDI Start comes in.
+plays until MIDI Start comes in. The top border stays empty in sync mode: without the raster interrupt there are
+no border sprites, so the meters and the oscilloscope move into the status window.
 
 ![Armed](images/05-armed.png)
 
